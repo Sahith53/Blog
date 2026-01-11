@@ -28,24 +28,18 @@ export default function Reset() {
       return;
     }
 
-    // TODO: Implement password reset logic
-    console.log("Token:", token);
-    console.log("New Password:", password);
-    console.log("email:", email);
-
-    validateToken();
+    resetPassword();
   };
 
-  const validateToken = async () => {
+  const resetPassword = async () => {
     try {
       const res = await axios.post(
-        `https://localhost/3000/api/auth/validate-password-token/${token}`,
+        `http://localhost:3000/api/auth/validate-password-token/${token}`,
         { email: email, password: password }
       );
-      console.log(res);
       toast.success(res.data.message);
       const res2 = await axios.post(
-        `https://localhost/3000/api/auth/password-reset-ack`,
+        `http://localhost:3000/api/auth/password-reset-ack`,
         { email: email }
       );
 
