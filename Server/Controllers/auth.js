@@ -522,7 +522,7 @@ Dear ${user.name},
 
 
 // validate reset token and update password
-export const tokenValidation = async (req, res) => {
+export const tokenValidation = async (req, res, next) => {
   const { token } = req.params;
   const {email} = req.body
   const { password } = req.body;
@@ -541,8 +541,7 @@ export const tokenValidation = async (req, res) => {
 
     res.status(200).json({ message: 'Password updated successfully!' });
   } catch (error) {
-   next(error)
-    res.status(500).json({ message: 'Failed to update password.' });
+    next(error)
   }
 };
 
@@ -550,12 +549,12 @@ export const tokenValidation = async (req, res) => {
 
 
 //passwor reset acknoledgement :
-export const passwordResetAck = async (req, res) => {
+export const passwordResetAck = async (req, res, next) => {
 
-  //get email from the function params
-  const { email } = req.params;
+  //get email from the request body
+  const { email } = req.body;
 
-
+  try {
   const  transporter = nodemailer.createTransport({
     service: 'gmail',
     auth: {
@@ -883,11 +882,14 @@ export const passwordResetAck = async (req, res) => {
   };
 
   const info = await transporter.sendMail(mailOptions);
-  const user = await User.findOne({ email });
+  // const user = await User.findOne({ email });
 
   console.log('Message sent: %s', info.messageId);
 
-  return email;
+  res.status(200).json({ message: 'Password reset acknowledgement email sent.' });
+  } catch (error) {
+    next(error);
+  }
 };
 
 
